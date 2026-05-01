@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tren Náhuatl - Taller para Niños</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --bg: #fdfaf6;
+            --primario: #1a2a6c;
+            --azul-letras: #2980b9;
+        }
+
+        body {
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            text-align: center;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* EL ENCABEZADO QUE TE GUSTA */
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            padding: 12px;
+            border-bottom: 4px solid var(--primario);
+            gap: 15px;
+        }
+
+        .header-img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+
+        .credits {
+            text-align: center;
+        }
+
+        .credits h2 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--primario);
+            text-transform: uppercase;
+        }
+
+        .credits p {
+            margin: 0;
+            font-size: 0.7rem;
+            color: #666;
+            font-weight: bold;
+        }
+
+        /* ÁREA DEL TREN */
+        #contenedorTren {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-end;
+            margin: 40px auto;
+            min-height: 120px;
+            gap: 15px 0;
+            padding: 10px;
+        }
+
+        /* LA LOCOMOTORA (Encabezado del tren) */
+        .locomotora {
+            min-width: 140px;
+            height: 85px;
+            position: relative;
+            border-radius: 35px 10px 5px 5px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            border: 4px solid #333;
+            padding: 0 10px;
+            box-shadow: inset 0 5px rgba(255, 255, 255, 0.3);
+            background: var(--primario);
+        }
+
+        .nombre-maquinista {
+            z-index: 1;
+            width: 75px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            color: white;
+            margin-left: 2px;
+        }
+
+        .locomotora::before {
+            content: '';
+            position: absolute;
+            top: -25px;
+            left: 25px;
+            width: 20px;
+            height: 25px;
+            background: #333;
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* Ventana que no se tapa */
+        .locomotora::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            right: 10px;
+            width: 32px;
+            height: 38px;
+            background: #a8dadc;
+            border: 3px solid #333;
+            border-radius: 4px;
+        }
+
+        /* VAGONES */
+        .vagon-armado {
+            background: #ffcc00;
+            height: 55px;
+            padding: 0 18px;
+            border: 4px solid #333;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            position: relative;
+            margin-left: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 4px rgba(255, 255, 255, 0.4);
+            animation: aparecer .4s ease-out;
+            color: #333;
+        }
+
+        .vagon-armado::before {
+            content: '';
+            position: absolute;
+            left: -19px;
+            top: 25px;
+            width: 15px;
+            height: 5px;
+            background: #555;
+            border: 2px solid #333;
+        }
+
+        .rueda {
+            position: absolute;
+            bottom: -12px;
+            width: 22px;
+            height: 22px;
+            background: #444;
+            border-radius: 50%;
+            border: 3px solid #222;
+        }
+
+        .locomotora .rueda-L1 {
+            left: 15px;
+        }
+
+        .locomotora .rueda-L2 {
+            right: 15px;
+            width: 30px;
+            height: 30px;
+            bottom: -16px;
+        }
+
+        .vagon-armado .rueda-V1 {
+            left: 8px;
+        }
+
+        .vagon-armado .rueda-V2 {
+            right: 8px;
+        }
+
+        /* INTERFAZ DE BOTONES */
+        #traduccion {
+            font-size: 1.1rem;
+            margin: 15px auto;
+            background: #fff;
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 2px solid var(--primario);
+            color: var(--primario);
+            max-width: 90%;
+            box-shadow: 0 4px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        #opcionesContainer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px;
+        }
+
+        .opcion {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px #bbb;
+            border: 2px solid #ddd;
+            color: var(--azul-letras);
+            user-select: none;
+        }
+
+        #borrar {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            background: #e53935;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .humo {
+            position: absolute;
+            top: -35px;
+            left: 28px;
+            width: 15px;
+            height: 15px;
+            background: #ddd;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .animar-humo {
+            animation: humo-flotando .6s infinite;
+        }
+
+        @keyframes humo-flotando {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: .8
+            }
+
+            100% {
+                transform: translateY(-50px) scale(2.5);
+                opacity: 0
+            }
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header-container">
+        <img src="https://i.pinimg.com/originals/41/ed/59/41ed59dbbdc9f3d69f3ce50a75a83543.png" class="header-img">
+        <div class="credits">
+            <h2>Taller de Náhuatl para niños</h2>
+            <p>Tallerista: Alejandro Pérez | Colaboradora: Ana O. Rioja</p>
+            <p>Developer: Ezequiel Mendoza</p>
+        </div>
+        <img src="https://preview.redd.it/what-is-this-creature-drawing-i-think-its-mesoamerican-like-v0-67w6vrvyipgc1.png?width=1079&format=png&auto=webp&s=8435637770a421a2be6a08d8b5d9a0fff46c483c"
+            class="header-img">
+    </div>
+
+    <div id="contenedorTren"></div>
+    <div id="traduccion"></div>
+    <br>
+    <button id="borrar" onclick="borrarUltimo()">↩️ Borrar último vagón</button>
+    <div id="opcionesContainer"></div>
+
+    <script>
+        const niveles = {
+            1: { texto: "canin ca Juan", espanol: "¿Dónde está Juan?", color: "#FFF36E" },
+            2: { texto: "campa nica", espanol: "¿Dónde estoy?", color: "#CAFF6E" },
+            3: { texto: "nica ipan tianquiztli", espanol: "¡Estoy en el mercado!", color: "#B8FFF4" },
+            4: { texto: "tica ipan tlacualoyan", espanol: "Estás en el comedor", color: "#FBB8FF" },
+            5: { texto: "oantlacatihque nican texcoco", espanol: "Ustedes nacieron aquí en Texcoco", color: "#2196F3" },
+            6: { texto: "nichanti nican texcoco altepetl", espanol: "Yo vivo aquí en el pueblo de Texcoco", color: "#9C27B0" },
+            7: { texto: "nehuatl niyauh ichan Pedro", espanol: "Voy a casa de Pedro", color: "#009688" },
+            8: { texto: "xi mo cehui tzino", espanol: "¡Descanse usted!", color: "#27F5BE" },
+            9: { texto: "tlazohcamati huel miac", espanol: "Muchas gracias", color: "#DD27F5" },
+            10: { texto: "quen itoca inin ichpocatl", espanol: "¿Cómo se llama esa muchacha?", color: "#946C3B" }
+        }
+
+        let oracionCorrecta = ""; let seleccion = []; let yaEvaluado = false;
+        let nombreUsuario = ""; let nivelActual = 1;
+
+        window.onload = iniciarJuego;
+
+        async function iniciarJuego() {
+            nivelActual = 1;
+            const { value: nombre } = await Swal.fire({
+                title: '¡Bienvenido Maquinista!',
+                text: 'Escribe tu nombre para empezar:',
+                input: 'text',
+                confirmButtonText: '¡A bordo! 🚂',
+                confirmButtonColor: '#1a2a6c',
+                allowOutsideClick: false
+            });
+            nombreUsuario = nombre || "Maquinista";
+            reiniciarNivel();
+        }
+
+        function reiniciarNivel() {
+            const nivel = niveles[nivelActual];
+            oracionCorrecta = nivel.texto; seleccion = []; yaEvaluado = false;
+
+            document.getElementById("contenedorTren").innerHTML = `
+                <div class="locomotora">
+                    <div class="humo" id="humo"></div>
+                    <div class="nombre-maquinista">${nombreUsuario}</div>
+                    <div class="rueda rueda-L1"></div>
+                    <div class="rueda rueda-L2"></div>
+                </div>`;
+
+            document.getElementById("traduccion").innerText = "Misión: " + nivel.espanol;
+            prepararPalabras();
+        }
+
+        function prepararPalabras() {
+            let palabras = oracionCorrecta.split(" ");
+            palabras.sort(() => Math.random() - 0.5);
+            const container = document.getElementById("opcionesContainer");
+            container.innerHTML = "";
+            palabras.forEach((p, i) => {
+                const div = document.createElement("div");
+                div.className = "opcion"; div.id = "p-" + i; div.innerText = p;
+                div.onclick = () => seleccionar(p, "p-" + i);
+                container.appendChild(div);
+            });
+        }
+
+        function seleccionar(texto, id) {
+            if (yaEvaluado) return;
+            document.getElementById(id).style.visibility = "hidden";
+            seleccion.push({ texto, id });
+
+            const vagon = document.createElement("div");
+            vagon.className = "vagon-armado";
+            vagon.innerHTML = `${texto}<div class="rueda rueda-V1"></div><div class="rueda rueda-V2"></div>`;
+            document.getElementById("contenedorTren").appendChild(vagon);
+
+            if (seleccion.length === oracionCorrecta.split(" ").length) {
+                setTimeout(verificar, 500);
+            }
+        }
+
+        function borrarUltimo() {
+            if (seleccion.length === 0 || yaEvaluado) return;
+            const ultimo = seleccion.pop();
+            document.getElementById(ultimo.id).style.visibility = "visible";
+            const tren = document.getElementById("contenedorTren");
+            tren.removeChild(tren.lastChild);
+        }
+
+        function verificar() {
+            yaEvaluado = true;
+            const respuesta = seleccion.map(p => p.texto).join(" ");
+            const humo = document.getElementById("humo");
+            humo.classList.add("animar-humo");
+
+            if (respuesta === oracionCorrecta) {
+                Swal.fire({ icon: 'success', title: '¡Excelente!', timer: 1500, showConfirmButton: true }).then(() => {
+                    nivelActual++;
+                    if (niveles[nivelActual]) { reiniciarNivel(); }
+                    else {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '🎉 ¡Felicidades!',
+                            text: `¡${nombreUsuario}, dominaste el Tren Náhuatl!`,
+                            confirmButtonText: 'Volver a jugar 🚂',
+                            confirmButtonColor: '#1a2a6c'
+                        }).then(() => iniciarJuego());
+                    }
+                });
+            } else {
+                Swal.fire({ icon: 'error', title: '¡Ups!', text: 'El tren se descarriló. Intenta de nuevo.' }).then(() => reiniciarNivel());
+            }
+        }
+    </script>
+</body>
+
+</html>
